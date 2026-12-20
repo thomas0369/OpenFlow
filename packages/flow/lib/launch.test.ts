@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { launchPlan } from "./launch"
+import { launchPlan, shouldOpenBrowser } from "./launch"
 
 const repo = "/repo"
 
@@ -101,5 +101,24 @@ describe("launchPlan", () => {
     expect(plan.managed).toBe(false)
     expect(plan.canvas.argv).toEqual(["bun", "--cwd", "packages/flow", "dev"])
     expect(plan.engine.skip).toBe(false)
+  })
+})
+
+describe("shouldOpenBrowser", () => {
+  test("opens when this run brought the canvas up", async () => {
+    const plan = await launchPlan({ env: {}, repo, probe: async () => false })
+    expect(shouldOpenBrowser(plan, {})).toBe(true)
+  })
+
+  test("stays shut when the canvas was already serving (autostart restart loop)", async () => {
+    const plan = await launchPlan({ env: {}, repo, probe: async () => true })
+    expect(plan.canvas.skip).toBe(true)
+    expect(shouldOpenBrowser(plan, {})).toBe(false)
+  })
+
+  test("OPENFLOW_NO_BROWSER opts out even on a fresh start", async () => {
+    const plan = await launchPlan({ env: {}, repo, probe: async () => false })
+    expect(shouldOpenBrowser(plan, { OPENFLOW_NO_BROWSER: "1" })).toBe(false)
+    expect(shouldOpenBrowser(plan, { OPENFLOW_NO_BROWSER: "false" })).toBe(true)
   })
 })

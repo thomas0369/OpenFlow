@@ -70,7 +70,7 @@ export function qualitaetAusKritik(log: any): RunQuality | undefined {
     open: offen,
     criteria: urteile.reduce((sum: number, u: any) => sum + u.read.verdict.criteria.length, 0),
     ...(durchgefallen.length ? { reason: `Kritiker ${durchgefallen.map((u: any) => u.id).join(", ")} nicht bestanden` } : {}),
-    criticModels: [...new Set(urteile.map((u: any) => u.model as string))],
+    criticModels: [...new Set<string>(urteile.map((u: any) => u.model as string))],
   }
 }
 

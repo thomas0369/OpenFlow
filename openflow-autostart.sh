@@ -6,6 +6,10 @@ mkdir -p /tmp/opencode
 cd /home/thoma/workspace/OpenFlow || exit 1
 export FLOW_MANAGE_SERVER=1
 export OPENFLOW_PROJECT=/home/thoma/workspace/flow-lab
+# Hintergrunddienst: kein Browserfenster aufploppen. openflow.ts oeffnet
+# ihn sonst bei jedem Start; der Reuse-Guard in openflow.ts faengt
+# zusaetzlich den Fall ab, dass der Canvas schon laeuft.
+export OPENFLOW_NO_BROWSER=1
 # bash-Standard-Timeout der Karten-Sessions (gemessen 02.11.2026). Karten-Sessions
 # laufen ueber das CORE-Werkzeug (packages/core/src/tool/bash.ts) — Beleg: der
 # Fehlertext "Command exceeded timeout of 120000 ms" existiert nur dort
@@ -37,8 +41,14 @@ export PATH="/home/thoma/.local/bin:/usr/local/bin:/usr/bin:/bin"
 ( setsid sh ./openflow-mcp-autostart.sh > /dev/null 2>&1 < /dev/null & )
 while true; do
   echo "=== $(date -Is) openflow start ===" >> "$LOG"
+  t0=$(date +%s)
   bun openflow.ts >> "$LOG" 2>&1
   code=$?
-  echo "=== $(date -Is) openflow exit ($code) — Neustart in 5s ===" >> "$LOG"
-  [ "$code" -eq 0 ] && sleep 5 || sleep 5
+  dt=$(( $(date +%s) - t0 ))
+  # Kurzer Lauf (<10 s) heisst: Stack war schon oben, nichts zu starten — dann
+  # nicht alle 5 s erneut probieren. Lange Laeufe (echter Absturz) 5 s.
+  pause=5
+  [ "$dt" -lt 10 ] && pause=60
+  echo "=== $(date -Is) openflow exit ($code) nach ${dt}s — Neustart in ${pause}s ===" >> "$LOG"
+  sleep "$pause"
 done

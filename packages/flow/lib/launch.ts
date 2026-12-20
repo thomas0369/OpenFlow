@@ -92,3 +92,14 @@ export async function launchPlan(input: {
     built,
   }
 }
+
+/**
+ * Whether the launcher should open the system browser for the canvas URL.
+ * Only a fresh canvas start is a reason to open one: when the canvas was
+ * already serving (`skip`), the URL is already at hand — and the autostart
+ * loop restarting the launcher would otherwise reopen the browser on every
+ * cycle. `OPENFLOW_NO_BROWSER` opts out entirely (the background service path).
+ */
+export function shouldOpenBrowser(plan: LaunchPlan, env: LaunchEnv): boolean {
+  return !plan.canvas.skip && !enabled(env.OPENFLOW_NO_BROWSER)
+}
