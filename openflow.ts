@@ -10,6 +10,7 @@
  *   OPENFLOW_PROJECT=/path/to/app bun openflow.ts   # agents edit that repo
  *   OPENCODE_SERVER_URL=http://127.0.0.1:4097 bun openflow.ts
  *   OPENFLOW_BUILT=1 bun openflow.ts                # build, then serve dist/
+ *   OPENFLOW_NO_BROWSER=1 bun openflow.ts           # never open the browser
  *   FLOW_MANAGE_SERVER=1 bun openflow.ts            # canvas owns the engine
  *   OPENFLOW_DRY_RUN=1 bun openflow.ts              # print the plan, start nothing
  *
@@ -18,7 +19,7 @@
  * `packages/flow/lib/launch.ts` (unit-tested); this file only spawns, streams,
  * waits, and tears down.
  */
-import { launchPlan } from "./packages/flow/lib/launch"
+import { launchPlan, shouldOpenBrowser } from "./packages/flow/lib/launch"
 import { healthy } from "./packages/flow/lib/opencode-process"
 
 const repo = import.meta.dir
@@ -211,7 +212,7 @@ async function main() {
   }
 
   console.log(`\n→ Open ${plan.canvasUrl}\n`)
-  openBrowser(plan.canvasUrl)
+  if (shouldOpenBrowser(plan, process.env)) openBrowser(plan.canvasUrl)
 }
 
 void main()
